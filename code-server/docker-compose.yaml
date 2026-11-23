@@ -25,6 +25,7 @@ services:
     ports:
       - "127.0.0.1:4096:4096"
     volumes:
+      - ./projects:/home/coder/projects
       - ./share:/home/coder/.local/share
       - ../mikoshi/data/workspaces:/home/coder/workspaces
     environment:
