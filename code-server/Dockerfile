@@ -17,6 +17,6 @@ RUN curl -fsSL https://opencode.ai/v2/install | bash
 # set zsh
 COPY set-zsh.sh /entrypoint.d/
 
-# start opencode serve for the mikoshi bridge
-COPY opencode-serve.sh /entrypoint.d/
+# bridge supervisor; the command of the opencode-bridge compose service
+COPY --chmod=755 opencode-bridge.sh /usr/local/bin/opencode-bridge
 

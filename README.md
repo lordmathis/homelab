@@ -44,7 +44,15 @@ OpenAI-compatible audio API using [mlx-audio](https://github.com/Blaizzy/mlx-aud
 
 ### Code-server
 
-[code-server](https://github.com/coder/code-server) running VS Code in the browser.
+[code-server](https://github.com/coder/code-server) running VS Code in the browser, with OpenCode installed for interactive TUI use (`opencode` in a terminal).
+
+### OpenCode Bridge
+
+A sidecar container (`opencode-bridge`, built from the same image) runs a supervised `opencode serve` on `127.0.0.1:4096` for the mikoshi `delegate` tool and the [opencode mobile app](https://opencode.ai/mobile). Auth is basic auth (`opencode` / `OPENCODE_SERVER_PASSWORD` from the gitignored `code-server/.env`). It shares `share/` (auth credentials + session store) with code-server and mounts `mikoshi/data/workspaces`.
+
+- `just code-server opencode-update` — stop the server, upgrade the binary, respawn
+- `just code-server opencode-pair [--remote]` — one-time QR/link for the mobile app (`--remote` goes through OpenTunnel, no ports exposed)
+- `just code-server opencode-ps` — list opencode processes (forgotten TUI sessions)
 
 ### Qdrant
 

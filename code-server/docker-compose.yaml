@@ -6,7 +6,6 @@ services:
     restart: unless-stopped
     ports:
       - "9003:8080"
-      - "127.0.0.1:4096:4096"
     volumes:
       - ./config.yaml:/home/coder/.config/code-server/config.yaml
       - ./projects:/home/coder/projects
@@ -15,4 +14,20 @@ services:
       - ../mikoshi/data/workspaces:/home/coder/workspaces
     environment:
       - DOCKER_USER=${USER}
+    user: "${UID}:${GID}"
+
+  opencode-bridge:
+    build: .
+    container_name: opencode-bridge
+    hostname: opencode-bridge
+    restart: unless-stopped
+    command: ["opencode-bridge"]
+    ports:
+      - "127.0.0.1:4096:4096"
+    volumes:
+      - ./share:/home/coder/.local/share
+      - ../mikoshi/data/workspaces:/home/coder/workspaces
+    environment:
+      - DOCKER_USER=${USER}
+      - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD:?set OPENCODE_SERVER_PASSWORD in code-server/.env}
     user: "${UID}:${GID}"
