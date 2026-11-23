@@ -5,6 +5,8 @@
 
 FLAG=/tmp/opencode-bridge.stop
 
+eval "$(fixuid -q)"
+
 while :; do
     if [ -f "$FLAG" ]; then
         sleep 2

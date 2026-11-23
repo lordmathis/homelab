@@ -13,6 +13,7 @@ RUN curl -LsSf https://go.dev/dl/go1.26.2.linux-amd64.tar.gz | sudo tar -C /usr/
 
 # opencode
 RUN curl -fsSL https://opencode.ai/v2/install | bash
+ENV PATH="/home/coder/.opencode/bin:${PATH}"
 
 # set zsh
 COPY set-zsh.sh /entrypoint.d/
