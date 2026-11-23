@@ -18,5 +18,5 @@ RUN curl -fsSL https://opencode.ai/v2/install | bash
 COPY set-zsh.sh /entrypoint.d/
 
 # bridge supervisor; the command of the opencode-bridge compose service
-COPY --chmod=755 opencode-bridge.sh /usr/local/bin/opencode-bridge
+COPY opencode-bridge.sh /usr/local/bin/opencode-bridge
 
