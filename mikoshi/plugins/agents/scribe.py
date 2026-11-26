@@ -5,7 +5,7 @@ class NotesAgent(WorkspaceAgentPlugin):
     name = "5CR1B3"
     default = True
     provider_id = "llamactl"
-    model_id = "Qwen3_6-35B-A3B"
+    model_id = "Qwen3.8-27B"
     max_iterations = 50
     tool_servers = ["workspace", "time"]
     system_prompt = """\

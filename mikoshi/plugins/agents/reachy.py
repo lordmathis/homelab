@@ -4,7 +4,7 @@ from mikoshi.agents import ReActAgentPlugin
 class ReachyAgent(ReActAgentPlugin):
     name = "Reachy"
     provider_id = "llamactl"
-    model_id = "Qwen3_6-35B-A3B"
+    model_id = "Qwen3.6-35B-A3B"
     tool_servers = ["reachy", "time", "discovery"]
     max_iterations = 10
 
