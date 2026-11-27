@@ -71,10 +71,6 @@ services:
     logs:
       - /Users/matus/Library/Logs/glances/glances.log
       - /Users/matus/Library/Logs/glances/glances.error.log
-  - name: logview
-    paths: ["logview/**"]
-    action: just logview restart
-    health_url: http://localhost:9011/
   - name: warden
     paths: ["warden/**"]
     action: launchctl kickstart -k gui/$(id -u)/com.warden
