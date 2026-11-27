@@ -17,4 +17,7 @@ tmux send-keys 'lnav ~/Library/Logs/mikoshi/mikoshi.log' C-m
 tmux new-window -t logs -n warden
 tmux send-keys 'lnav ~/Library/Logs/warden/warden.log ~/Library/Logs/warden/warden.error.log' C-m
 
+tmux new-window -t logs -n dmarc-watch
+tmux send-keys 'lnav ~/Library/Logs/dmarc-watch/dmarc-watch.log ~/Library/Logs/dmarc-watch/dmarc-watch.error.log' C-m
+
 tmux attach -t logs

@@ -50,3 +50,7 @@ phoenix *ARGS:
 # Warden gitops daemon
 warden *ARGS:
     just -f warden/justfile {{ ARGS }}
+
+# dmarc-watch DMARC report triage (playground)
+dmarc-watch *ARGS:
+    just -f playground/dmarc/justfile {{ ARGS }}

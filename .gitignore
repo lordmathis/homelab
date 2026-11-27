@@ -2,6 +2,7 @@
 
 
 __pycache__/
+.pytest_cache/
 .venv/
 *.egg-info/
 
@@ -29,6 +30,7 @@ warden/data/
 
 playground/spotify/.cache
 playground/spotify/lastfm_state.json
+playground/dmarc/data/
 
 # local design/implementation specs, kept out of the repo
 docs/specs/
