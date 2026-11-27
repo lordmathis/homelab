@@ -230,8 +230,8 @@ def rate(report: dict, domains: dict) -> list[tuple[str, list[int]]]:
     return reasons
 
 
-def learn(state: dict, report: dict) -> None:
-    domain = state["domains"].setdefault(report["domain"], {"policy": policy_key(report["policy"]), "networks": [], "selectors": []})
+def learn(domains: dict, report: dict) -> None:
+    domain = domains.setdefault(report["domain"], {"policy": policy_key(report["policy"]), "networks": [], "selectors": []})
     for record in report["records"]:
         if record["dkim"] != "pass" and record["spf"] != "pass":
             continue
@@ -380,7 +380,9 @@ def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, 
                 continue
             reasons = rate(result, known_before)
             state["reports"][key] = result | {"verdict": "flagged" if reasons else "clean", "reasons": [text for text, _ in reasons]}
-            learn(state, result)
+            learn(state["domains"], result)
+            # Later reports of the same run are judged against what the earlier ones taught.
+            learn(known_before, result)
             new.append((result, reasons))
 
     if new or unreadable:

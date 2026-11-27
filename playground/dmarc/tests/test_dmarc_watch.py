@@ -63,7 +63,7 @@ def test_a_report_is_new_once_then_clean() -> None:
         "new_domain: first report for example.com",
         "new_sender: first time seeing 192.0.2.0/24 (2) deliver mail as this domain",
     ]
-    learn(state, sample)
+    learn(state["domains"], sample)
     assert rate(sample, state["domains"]) == []
     assert state["domains"]["example.com"] == {
         "policy": "p=quarantine sp=quarantine pct=100 adkim=r aspf=r",
@@ -72,9 +72,19 @@ def test_a_report_is_new_once_then_clean() -> None:
     }
 
 
+def test_within_a_run_something_is_new_only_once() -> None:
+    state, known_before = {"domains": {}}, {}
+    first = parse_report(SAMPLE)
+    later = first | {"id": "later"}
+    assert reasons(first, known_before)
+    learn(state["domains"], first)
+    learn(known_before, first)
+    assert rate(later, known_before) == []
+
+
 def test_rules() -> None:
     state = {"domains": {}}
-    learn(state, parse_report(SAMPLE))
+    learn(state["domains"], parse_report(SAMPLE))
     domains = state["domains"]
     spoof = record(ip="198.51.100.9", disposition="reject", dkim="fail", spf="fail", auth=[{"kind": "dkim", "domain": "example.com", "selector": "other", "result": "fail"}])
     assert rate(report(spoof), domains) == []
