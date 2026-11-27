@@ -12,6 +12,16 @@ TEMPLATE_FILE = SCRIPT_DIR / "lab-proxy.conf.j2"
 OUTPUT_FILE = Path("/opt/homebrew/etc/nginx/servers/lab-proxy.conf")
 # OUTPUT_FILE = SCRIPT_DIR / "lab-proxy.conf"
 
+CATCH_ALL = """\
+# Unknown hosts
+
+server {
+    listen 8080 default_server;
+    server_name _;
+    return 404;
+}
+"""
+
 # Load config
 config = yaml.safe_load(CONFIG_FILE.read_text())
 
@@ -28,6 +38,8 @@ for service in config["services"]:
         authelia_verify_url=config["authelia_verify_url"],
         authelia_verify_path=config["authelia_verify_path"]
     ))
+
+output.append(CATCH_ALL)
 
 # Write config
 OUTPUT_FILE.write_text("\n".join(output))
