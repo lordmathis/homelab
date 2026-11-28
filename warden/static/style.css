@@ -142,7 +142,7 @@ main > section:first-child h2 { margin-top: 0; }
 .dclose:hover { color: var(--text); }
 
 .dtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.6rem 1rem 0; }
-.dtab, .btn {
+.dtab {
   background: none;
   border: 1px solid var(--border);
   color: var(--muted);
@@ -151,7 +151,20 @@ main > section:first-child h2 { margin-top: 0; }
   font-size: 12px;
   cursor: pointer;
 }
-.dtab.active, .btn:hover:not(:disabled) { color: var(--text); border-color: #7aa2f7; }
+.dtab.active { color: var(--text); border-color: #7aa2f7; }
+
+.btn {
+  background: #222a36;
+  border: 1px solid #5a6577;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #2c3543; border-color: #7aa2f7; }
+.btn:active:not(:disabled) { background: #343f4e; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
 .dtoolbar {
