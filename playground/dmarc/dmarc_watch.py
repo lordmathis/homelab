@@ -269,12 +269,12 @@ def _decode(value) -> str:
 
 
 class Mailbox:
-    """Read-only view of one folder: it is opened with EXAMINE and bodies are only peeked at."""
+    """One folder. Bodies are only peeked at, so fetching a mail never reads it: only mark_read does."""
 
     def __init__(self) -> None:
         self.client = IMAPClient(env("IMAP_HOST"), port=int(env("IMAP_PORT", "993")), use_uid=True, ssl=True, timeout=60)
         self.client.login(env("IMAP_USERNAME"), env("IMAP_PASSWORD"))
-        self.client.select_folder(env("IMAP_MAILBOX", "INBOX"), readonly=True)
+        self.client.select_folder(env("IMAP_MAILBOX", "INBOX"), readonly=False)
 
     def __enter__(self) -> "Mailbox":
         return self
@@ -290,6 +290,9 @@ class Mailbox:
 
     def raw(self, uid: int) -> bytes:
         return self.client.fetch([uid], ["BODY.PEEK[]"])[uid][b"BODY[]"]
+
+    def mark_read(self, uids: list[int]) -> None:
+        self.client.add_flags(uids, [b"\\Seen"], silent=True)
 
 
 def read_report(raw: bytes, subject: str) -> dict | str | None:
@@ -353,7 +356,7 @@ def post_chat(client: httpx.Client, workspace_id: str, chat: dict) -> None:
 
 
 @app.command()
-def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, but save nothing and open no chat.")) -> None:
+def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, but save nothing, mark nothing read and open no chat.")) -> None:
     """Poll the mailbox once."""
     state = load_state()
     known_before = deepcopy(state["domains"])
@@ -363,7 +366,7 @@ def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, 
     else:
         since = (now - timedelta(days=LOOKBACK_DAYS)).date()
 
-    new, unreadable = [], []
+    new, unreadable, stored = [], [], []
     with Mailbox() as mailbox:
         for uid, message_id, subject in mailbox.envelopes(since, env("REPORT_ADDRESS")):
             if message_id in state["seen"]:
@@ -375,6 +378,7 @@ def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, 
             if isinstance(result, str):
                 unreadable.append(f'"{subject}" · {result}')
                 continue
+            stored.append(uid)
             key = f"{result['domain']}|{result['org']}|{result['id']}"
             if key in state["reports"]:
                 continue
@@ -384,6 +388,8 @@ def check(dry_run: bool = typer.Option(False, "--dry-run", help="Poll and rate, 
             # Later reports of the same run are judged against what the earlier ones taught.
             learn(known_before, result)
             new.append((result, reasons))
+        if not dry_run:
+            mailbox.mark_read(stored)
 
     if new or unreadable:
         flagged = sum(1 for _, reasons in new if reasons) + len(unreadable)

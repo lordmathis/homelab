@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import dmarc_watch
 from dmarc_watch import MAX_XML, learn, network, parse_report, rate, read_report, unpack
 
 SAMPLE = (Path(__file__).parent / "fixtures" / "sample.xml").read_bytes()
@@ -111,3 +112,42 @@ def test_what_is_not_a_report() -> None:
     with pytest.raises(ValueError, match="10 MiB"):
         unpack(gzip.compress(b" " * (MAX_XML + 1)))
     assert network("::ffff:192.0.2.5") == "192.0.2.0/24" and network("nonsense") is None
+
+
+class FakeMailbox:
+    def __init__(self, mails: dict[int, tuple[str, bytes]]) -> None:
+        self.mails, self.read = mails, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        pass
+
+    def envelopes(self, since, address):
+        return [(uid, f"<{uid}>", subject) for uid, (subject, _) in self.mails.items()]
+
+    def raw(self, uid):
+        return self.mails[uid][1]
+
+    def mark_read(self, uids):
+        self.read += uids
+
+
+@pytest.mark.parametrize("dry_run, read", [(False, [1, 2]), (True, [])], ids=["run", "dry-run"])
+def test_check_marks_read_only_mails_whose_report_is_stored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, dry_run: bool, read: list[int]) -> None:
+    report = mail(packed("gzip"))
+    mailbox = FakeMailbox({
+        1: ("Report domain: example.com", report),
+        2: ("Report domain: example.com", report),
+        3: ("lunch", b"Subject: lunch\r\n\r\nhi"),
+        4: ("Report domain: example.com", mail(b"this is not xml")),
+    })
+    monkeypatch.setattr(dmarc_watch, "Mailbox", lambda: mailbox)
+    monkeypatch.setattr(dmarc_watch, "STATE_FILE", tmp_path / "state.json")
+    monkeypatch.setattr(dmarc_watch, "mikoshi", lambda: (None, ""))
+    monkeypatch.setattr(dmarc_watch, "sync_reports", lambda *args: None)
+    monkeypatch.setattr(dmarc_watch, "post_chat", lambda *args: None)
+    monkeypatch.setenv("REPORT_ADDRESS", "postmaster@example.com")
+    dmarc_watch.check(dry_run=dry_run)
+    assert mailbox.read == read
