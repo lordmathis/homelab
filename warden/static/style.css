@@ -166,6 +166,23 @@ main > section:first-child h2 { margin-top: 0; }
 .btn:hover:not(:disabled) { background: #2c3543; border-color: #7aa2f7; }
 .btn:active:not(:disabled) { background: #343f4e; }
 .btn:disabled { opacity: 0.45; cursor: default; }
+.btn.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.btn.icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .dtoolbar {
   display: flex;

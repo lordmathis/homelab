@@ -120,13 +120,27 @@ function sparkline(checks) {
     `<polyline points="${coords.join(" ")}" fill="none" stroke="#7aa2f7" stroke-width="1.5"/></svg>`;
 }
 
+const ICONS = {
+  start: '<path d="M6 3l14 9-14 9z"/>',
+  stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  restart: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  run: '<circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/>',
+};
+
 function cardHtml(entry, kind, actions, running) {
   const checks = historyCache[entry.name] || [];
   const charts = entry.has_health ? uptimeStrip(checks) + sparkline(checks) : "";
   const uptime = uptimeText(entry);
-  const buttons = actions.map((a) =>
-    `<button class="btn" data-action="${a}"${running ? " disabled" : ""}` +
-    ` data-url="/api/${kind}/${encodeURIComponent(entry.name)}/${a}">${a}</button>`).join("");
+  const isStopped = !!entry.stopped;
+  const buttons = actions.map((a) => {
+    const redundant = (a === "start" && !isStopped) || (a === "stop" && isStopped);
+    const icon = ICONS[a];
+    const content = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>` : a;
+    return `<button class="btn${icon ? " icon" : ""}" data-action="${a}"` +
+      ` data-url="/api/${kind}/${encodeURIComponent(entry.name)}/${a}"` +
+      `${icon ? ` title="${a}" aria-label="${a}"` : ""}${running || redundant ? " disabled" : ""}>` +
+      `${content}</button>`;
+  }).join("");
   const run = running ? `<div class="run">running ${esc(running.command)} · ${fmtAgo(running.since)}</div>` : "";
   return `<div class="card" data-service="${esc(entry.name)}">
       <div class="head">${healthDot(entry)}<span class="name">${esc(entry.name)}</span>
@@ -144,7 +158,7 @@ function renderCards() {
     document.getElementById(id).innerHTML =
       entries.map((e) => cardHtml(e, kind, actions, running.get(e.name))).join("");
   };
-  grid("cards", stateData.services, "services", ["restart", "stop", "start"]);
+  grid("cards", stateData.services, "services", ["start", "stop", "restart"]);
   const tasks = stateData.tasks || [];
   grid("tasks", tasks, "tasks", ["run"]);
   document.getElementById("tasks-section").classList.toggle("hidden", !tasks.length);
