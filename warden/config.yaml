@@ -1,7 +1,7 @@
 repo: /Users/matus/homelab
 branch: main
 poll_interval: 60
-action_timeout: 600
+action_timeout: 3600
 
 port: 9012
 check_interval: 30
@@ -13,7 +13,7 @@ restart_cooldown: 300
 max_restart_backoff: 3600
 max_action_workers: 4
 
-# Tasks run on file changes. Evaluated before services.
+# Tasks run on file changes or on demand. Evaluated before services.
 tasks:
   - name: homebrew
     paths: ["homebrew/**"]
@@ -21,59 +21,89 @@ tasks:
   - name: nginx
     paths: ["nginx/**"]
     action: just nginx generate
+  - name: spotify
+    action: cd playground/spotify && uv run spotify-indexer sync
 
-# Health-monitored services. Evaluated top to bottom.
+# Services restart on file changes and can be started, stopped and restarted from the
+# dashboard. Evaluated top to bottom.
 services:
   - name: llamactl
     paths: ["llamactl/**"]
-    action: just llamactl restart
+    start: just llamactl start
+    stop: just llamactl stop
+    restart: just llamactl restart
     health_url: http://localhost:9001/api/v1/auth/whoami
     logs:
       - /Users/matus/Library/Logs/llamactl/llamactl.log
       - /Users/matus/Library/Logs/llamactl/llamactl.error.log
   - name: mikoshi
     paths: ["mikoshi/**"]
-    action: just mikoshi sync && just mikoshi restart
+    start: just mikoshi sync && just mikoshi start
+    stop: just mikoshi stop
+    restart: just mikoshi sync && just mikoshi restart
     health_url: http://localhost:9002/health
     logs:
       - /Users/matus/Library/Logs/mikoshi/mikoshi.log
       - /Users/matus/Library/Logs/mikoshi/mikoshi.error.log
   - name: audio
     paths: ["audio/**"]
-    action: just audio restart
+    start: just audio start
+    stop: just audio stop
+    restart: just audio restart
     health_url: http://localhost:9100/health
     logs:
       - /Users/matus/Library/Logs/audio/audio.log
       - /Users/matus/Library/Logs/audio/audio.error.log
   - name: qdrant
     paths: ["qdrant/**"]
-    action: just qdrant restart
+    start: just qdrant start
+    stop: just qdrant stop
+    restart: just qdrant restart
     health_url: http://localhost:6333/healthz
     logs:
       - /Users/matus/Library/Logs/qdrant/qdrant.log
       - /Users/matus/Library/Logs/qdrant/qdrant.error.log
   - name: searxng
     paths: ["searxng/**"]
-    action: just searxng start
+    start: just searxng start
+    stop: just searxng stop
+    restart: just searxng start
     health_url: http://localhost:9004/healthz
   - name: phoenix
     paths: ["phoenix/**"]
-    action: just phoenix start
+    start: just phoenix start
+    stop: just phoenix stop
+    restart: just phoenix start
     health_url: http://localhost:9005/healthz
   - name: code-server
     paths: ["code-server/**"]
-    action: just code-server build && just code-server start
+    start: just code-server build && just code-server start
+    stop: just code-server stop
+    restart: just code-server build && just code-server start
     health_url: http://localhost:9003/healthz
   - name: glances
     paths: ["glances/**"]
-    action: just glances restart
+    start: just glances start
+    stop: just glances stop
+    restart: just glances restart
     health_url: http://localhost:9010/
     logs:
       - /Users/matus/Library/Logs/glances/glances.log
       - /Users/matus/Library/Logs/glances/glances.error.log
+  - name: dmarc-watch
+    paths: ["playground/dmarc/**"]
+    start: just dmarc-watch start
+    stop: just dmarc-watch stop
+    restart: just dmarc-watch restart
+    logs:
+      - /Users/matus/Library/Logs/dmarc-watch/dmarc-watch.log
+      - /Users/matus/Library/Logs/dmarc-watch/dmarc-watch.error.log
   - name: warden
     paths: ["warden/**"]
-    action: launchctl kickstart -k gui/$(id -u)/com.warden
+    start: just warden start
+    stop: just warden stop
+    # stop/start unloads the agent, so warden would die mid-recipe
+    restart: launchctl kickstart -k gui/$(id -u)/com.warden
     health_url: http://localhost:9012/health
     logs:
       - /Users/matus/Library/Logs/warden/warden.log

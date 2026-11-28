@@ -44,6 +44,16 @@ body {
 .badge.ok { color: var(--green); border-color: var(--green); }
 .badge.bad { color: var(--red); border-color: var(--red); }
 
+h2 {
+  margin: 1.4rem 0 0.7rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+main > section:first-child h2 { margin-top: 0; }
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -73,14 +83,16 @@ body {
 
 .spark { width: 100%; height: 36px; display: block; }
 
-.card .uptime { color: var(--muted); font-size: 12px; margin-top: 0.5rem; }
+.card .uptime, .card .status { color: var(--muted); font-size: 12px; margin-top: 0.5rem; }
+.card .run { margin-top: 0.25rem; }
+.btns { display: flex; gap: 0.4rem; margin-top: 0.7rem; }
 
 .run { color: var(--amber); overflow-wrap: anywhere; }
 
 .hidden { display: none !important; }
 
-.card.has-logs { cursor: pointer; }
-.card.has-logs:hover { border-color: #7aa2f7; }
+.card { cursor: pointer; }
+.card:hover { border-color: #7aa2f7; }
 
 .scrim { position: fixed; inset: 0; background: rgba(4, 6, 10, 0.6); z-index: 40; }
 
@@ -130,7 +142,7 @@ body {
 .dclose:hover { color: var(--text); }
 
 .dtabs { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.6rem 1rem 0; }
-.dtab {
+.dtab, .btn {
   background: none;
   border: 1px solid var(--border);
   color: var(--muted);
@@ -139,7 +151,8 @@ body {
   font-size: 12px;
   cursor: pointer;
 }
-.dtab.active { color: var(--text); border-color: #7aa2f7; }
+.dtab.active, .btn:hover:not(:disabled) { color: var(--text); border-color: #7aa2f7; }
+.btn:disabled { opacity: 0.45; cursor: default; }
 
 .dtoolbar {
   display: flex;

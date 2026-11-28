@@ -41,7 +41,7 @@ function renderBar(w) {
   let html = parts.join("");
   html += '<span class="spacer"></span>';
   for (const a of w.current_actions || []) {
-    html += `<span class="run">deploying ${esc(a.service)}: ${esc(a.command)} · ${fmtAgo(a.since)}</span>`;
+    html += `<span class="run">running ${esc(a.service)}: ${esc(a.command)} · ${fmtAgo(a.since)}</span>`;
   }
   if (w.last_error) {
     html += `<span class="err" title="${esc(w.last_error)}">last cycle errored — see log</span>`;
@@ -50,6 +50,7 @@ function renderBar(w) {
 }
 
 function healthState(svc) {
+  if (svc.stopped) return "stopped";
   if (!svc.has_health || !svc.last_check) return "";
   if ((svc.consecutive_failures || 0) >= stateData.failure_threshold) return "down";
   return svc.last_check.ok ? "up" : "warn";
@@ -61,12 +62,22 @@ function healthDot(svc) {
 }
 
 function latencyText(svc) {
-  if (!svc.has_health || !svc.last_check) return "";
   const st = healthState(svc);
+  if (st === "stopped") {
+    const age = Date.now() / 1000 - svc.stopped;
+    return `stopped · ${age < 10 ? "just now" : fmtAgo(svc.stopped)}`;
+  }
+  if (!svc.has_health || !svc.last_check) return "";
   if (st === "down") return "down";
   if (st === "warn") return "failing";
   if (svc.last_check.latency_ms == null) return "up";
   return `${Math.round(svc.last_check.latency_ms)}ms`;
+}
+
+function runText(run) {
+  if (!run) return "never run";
+  const outcome = run.exit_code == null ? "timed out" : run.exit_code === 0 ? "ok" : `exit ${run.exit_code}`;
+  return `last run ${fmtAgo(run.ts)} · ${outcome}`;
 }
 
 function uptimeText(svc) {
@@ -109,19 +120,50 @@ function sparkline(checks) {
     `<polyline points="${coords.join(" ")}" fill="none" stroke="#7aa2f7" stroke-width="1.5"/></svg>`;
 }
 
+function cardHtml(entry, kind, actions, running) {
+  const checks = historyCache[entry.name] || [];
+  const charts = entry.has_health ? uptimeStrip(checks) + sparkline(checks) : "";
+  const uptime = uptimeText(entry);
+  const buttons = actions.map((a) =>
+    `<button class="btn" data-action="${a}"${running ? " disabled" : ""}` +
+    ` data-url="/api/${kind}/${encodeURIComponent(entry.name)}/${a}">${a}</button>`).join("");
+  const run = running ? `<div class="run">running ${esc(running.command)} · ${fmtAgo(running.since)}</div>` : "";
+  return `<div class="card" data-service="${esc(entry.name)}">
+      <div class="head">${healthDot(entry)}<span class="name">${esc(entry.name)}</span>
+        <span class="latency">${esc(latencyText(entry))}</span></div>
+      ${charts}${uptime ? `<div class="uptime">${esc(uptime)}</div>` : ""}
+      <div class="status">${esc(runText(entry.last_run))}</div>${run}
+      <div class="btns">${buttons}</div>
+    </div>`;
+}
+
 function renderCards() {
   if (!stateData) return;
-  const el = document.getElementById("cards");
-  el.innerHTML = stateData.services.map((svc) => {
-    const checks = historyCache[svc.name] || [];
-    const charts = svc.has_health ? uptimeStrip(checks) + sparkline(checks) : "";
-    const uptime = uptimeText(svc);
-    return `<div class="card${svc.has_logs ? " has-logs" : ""}" data-service="${esc(svc.name)}">
-      <div class="head">${healthDot(svc)}<span class="name">${esc(svc.name)}</span>
-        <span class="latency">${esc(latencyText(svc))}</span></div>
-      ${charts}${uptime ? `<div class="uptime">${esc(uptime)}</div>` : ""}
-    </div>`;
-  }).join("");
+  const running = new Map((stateData.warden.current_actions || []).map((a) => [a.service, a]));
+  const grid = (id, entries, kind, actions) => {
+    document.getElementById(id).innerHTML =
+      entries.map((e) => cardHtml(e, kind, actions, running.get(e.name))).join("");
+  };
+  grid("cards", stateData.services, "services", ["restart", "stop", "start"]);
+  const tasks = stateData.tasks || [];
+  grid("tasks", tasks, "tasks", ["run"]);
+  document.getElementById("tasks-section").classList.toggle("hidden", !tasks.length);
+}
+
+async function trigger(btn) {
+  const name = btn.closest(".card").dataset.service;
+  if (btn.dataset.action === "stop" && !confirm(`Stop ${name}?`)) return;
+  try {
+    const r = await fetch(btn.dataset.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!r.ok) throw new Error(`${btn.dataset.url} → ${r.status}`);
+    await tick();
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 async function tick() {
@@ -328,13 +370,6 @@ async function refreshTail(force) {
     if (!force && json === d.lastJson) return;
     d.lastJson = json;
     d.files = data.files;
-    if (!d.files.length || d.files.every((f) => f.lines == null)) {
-      d.activeFile = null;
-      document.getElementById("dtabs").innerHTML = "";
-      document.getElementById("logview").innerHTML = '<div class="hint">no log files</div>';
-      document.getElementById("dcount").textContent = "";
-      return;
-    }
     if (!d.activeFile || !d.files.some((f) => f.name === d.activeFile)) {
       const nonEmpty = d.files.find((f) => Array.isArray(f.lines) && f.lines.length);
       d.activeFile = (nonEmpty || d.files[0]).name;
@@ -428,12 +463,14 @@ function exitSearch() {
   renderTail();
 }
 
-document.getElementById("cards").addEventListener("click", (e) => {
-  const card = e.target.closest(".card.has-logs");
-  if (!card) return;
-  const svc = stateData && stateData.services.find((s) => s.name === card.dataset.service);
-  if (!svc || !svc.has_logs) return;
-  openDrawer(svc.name);
+document.querySelector("main").addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn");
+  if (btn) {
+    trigger(btn);
+    return;
+  }
+  const card = e.target.closest(".card");
+  if (card) openDrawer(card.dataset.service);
 });
 
 document.addEventListener("keydown", (e) => {

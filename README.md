@@ -72,11 +72,11 @@ Web-based log viewer using ttyd + tmux + lnav. Each service gets its own tmux wi
 
 ### Warden
 
-GitOps daemon that polls git and restarts services whose files changed with health dashboard.
+GitOps daemon that polls git and restarts services whose files changed, with a health dashboard. Each service card has `restart`, `stop` and `start` buttons and each task card a `run` button. A stopped service stays stopped: warden skips its health checks, watchdog and deploys until it is started again. Clicking a card opens its logs and the history of actions warden ran.
 
 ### Playground
 
-Smaller projects and experiments.
+Smaller projects and experiments. `dmarc-watch` and the spotify indexer are managed from the Warden dashboard.
 
 ### Reachy
 
