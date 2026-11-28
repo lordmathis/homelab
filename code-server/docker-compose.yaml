@@ -16,7 +16,6 @@ services:
       - ../mikoshi/data/workspaces:/home/coder/workspaces
     environment:
       - DOCKER_USER=${USER}
-      - SKILLS_INSTALL_URL=${SKILLS_INSTALL_URL:?set SKILLS_INSTALL_URL in code-server/.env}
       - SPEC_VAULT_REMOTE=${SPEC_VAULT_REMOTE:?set SPEC_VAULT_REMOTE in code-server/.env}
     user: "${UID}:${GID}"
 
