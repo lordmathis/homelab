@@ -19,6 +19,7 @@ mikoshi/uploads/
 code-server/projects
 code-server/share
 code-server/ssh
+code-server/opencode
 
 *.eim
 

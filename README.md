@@ -14,7 +14,7 @@ just <service> restart   # restart a service
 
 ### Llamactl
 
-[Llamactl](https://github.com/lordmathis/llamactl) provides unified management and routing for llama.cpp, MLX and vLLM models with a web dashboard. Config lives in `llamactl/config.yaml` (env vars like `${LLAMACTL_MGMT_KEY}` are substituted at runtime).
+[Llamactl](https://github.com/lordmathis/llamactl) provides unified management and routing for llama.cpp, MLX and vLLM models with a web dashboard.
 
 ### Mikoshi
 
@@ -48,10 +48,7 @@ OpenAI-compatible audio API using [mlx-audio](https://github.com/Blaizzy/mlx-aud
 
 ### OpenCode Serve
 
-A sidecar container (`opencode-serve`, built from the same image) runs a supervised `opencode serve` on port 4096 for the [opencode mobile app](https://opencode.ai/mobile). Auth is basic auth (`opencode` / `OPENCODE_SERVER_PASSWORD` from the gitignored `code-server/.env`). It shares `share/` (auth credentials + session store) with code-server and mounts `mikoshi/data/workspaces`. It keeps its own opencode binary up to date: once a day it runs `opencode upgrade` and restarts the server on the new version once no session is running.
-
-- `just code-server opencode-pair [--remote]` — one-time QR/link for the mobile app (`--remote` goes through OpenTunnel, no ports exposed)
-- `just code-server opencode-ps` — list opencode processes (forgotten TUI sessions)
+`opencode serve` on port 4096 for the [opencode mobile app](https://opencode.ai/mobile).
 
 ### Qdrant
 
@@ -65,17 +62,13 @@ Nginx reverse proxy with optional Authelia authentication. Routes are declared i
 
 Real-time system monitoring dashboard using [Glances](https://github.com/nicolargo/glances). Web-based UI for CPU, memory, disk, and network stats.
 
-### Logview
-
-Web-based log viewer using ttyd + tmux + lnav. Each service gets its own tmux window with lnav following logs.
-
 ### Warden
 
-GitOps daemon that polls git and restarts services whose files changed, with a health dashboard. Each service card has `start`, `stop` and `restart` icon buttons — `start` is disabled while a service runs, `stop` while it is stopped — and each task card a `run` icon button. A stopped service stays stopped: warden skips its health checks, watchdog and deploys until it is started again. Clicking a card opens its logs and the history of actions warden ran.
+GitOps daemon that polls git and restarts services whose files changed, with a health dashboard.
 
 ### Playground
 
-Smaller projects and experiments. `dmarc-watch` and the spotify indexer are managed from the Warden dashboard.
+Smaller projects and experiments.
 
 ### Reachy
 
