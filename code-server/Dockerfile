@@ -21,6 +21,9 @@ COPY set-zsh.sh /entrypoint.d/
 # skills
 COPY install-skills.sh /entrypoint.d/
 
+# git
+COPY set-git.sh /entrypoint.d/
+
 # serve supervisor; the command of the opencode-serve compose service
 COPY opencode-serve.sh /usr/local/bin/opencode-serve
 
