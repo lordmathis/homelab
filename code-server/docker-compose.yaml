@@ -16,12 +16,12 @@ services:
       - DOCKER_USER=${USER}
     user: "${UID}:${GID}"
 
-  opencode-bridge:
+  opencode-serve:
     build: .
-    container_name: opencode-bridge
-    hostname: opencode-bridge
+    container_name: opencode-serve
+    hostname: opencode-serve
     restart: unless-stopped
-    entrypoint: ["/usr/bin/dumb-init", "--", "/usr/local/bin/opencode-bridge"]
+    entrypoint: ["/usr/bin/dumb-init", "--", "/usr/local/bin/opencode-serve"]
     ports:
       - "4096:4096"
     volumes:

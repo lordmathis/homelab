@@ -18,6 +18,6 @@ ENV PATH="/home/coder/.opencode/bin:${PATH}"
 # set zsh
 COPY set-zsh.sh /entrypoint.d/
 
-# bridge supervisor; the command of the opencode-bridge compose service
-COPY opencode-bridge.sh /usr/local/bin/opencode-bridge
+# serve supervisor; the command of the opencode-serve compose service
+COPY opencode-serve.sh /usr/local/bin/opencode-serve
 

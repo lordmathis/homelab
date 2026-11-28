@@ -14,16 +14,3 @@ stop:
 
 restart:
     docker-compose restart
-
-# Update opencode in the bridge sidecar (stand down → upgrade → respawn)
-opencode-update:
-    docker exec opencode-bridge sh -c 'touch /tmp/opencode-bridge.stop && pkill -f "opencode serve" || true; opencode upgrade; rm -f /tmp/opencode-bridge.stop'
-    docker exec opencode-bridge opencode --version
-
-# List opencode processes in code-server
-opencode-ps:
-    docker exec code-server sh -c 'ps -eo pid,etime,time,rss,args | grep -E "[o]pencode"'
-
-# Print a one-time opencode mobile pairing link/QR (valid 5 minutes).
-opencode-pair:
-    docker exec opencode-bridge opencode pair --yes --remote
