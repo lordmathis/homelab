@@ -11,12 +11,13 @@ services:
       - ./projects:/home/coder/projects
       - ./share:/home/coder/.local/share
       - ./opencode/config:/home/coder/.config/opencode
-      - ./opencode/skills:/home/coder/.opencode/skills
+      - ./opencode/skills:/home/coder/.config/opencode/skills
       - ./ssh:/home/coder/.ssh
       - ../mikoshi/data/workspaces:/home/coder/workspaces
     environment:
       - DOCKER_USER=${USER}
       - SPEC_VAULT_REMOTE=${SPEC_VAULT_REMOTE:?set SPEC_VAULT_REMOTE in code-server/.env}
+      - SPEC_VAULT_BRANCH=${SPEC_VAULT_BRANCH:-main}
     user: "${UID}:${GID}"
 
   opencode-serve:
@@ -31,11 +32,13 @@ services:
       - ./projects:/home/coder/projects
       - ./share:/home/coder/.local/share
       - ./opencode/config:/home/coder/.config/opencode
-      - ./opencode/skills:/home/coder/.opencode/skills
+      - ./opencode/skills:/home/coder/.config/opencode/skills
       - ./ssh:/home/coder/.ssh
       - ../mikoshi/data/workspaces:/home/coder/workspaces
     environment:
       - HOME=/home/coder
       - DOCKER_USER=${USER}
       - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD:?set OPENCODE_SERVER_PASSWORD in code-server/.env}
+      - SPEC_VAULT_REMOTE=${SPEC_VAULT_REMOTE:?set SPEC_VAULT_REMOTE in code-server/.env}
+      - SPEC_VAULT_BRANCH=${SPEC_VAULT_BRANCH:-main}
     user: "${UID}:${GID}"
