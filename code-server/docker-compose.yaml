@@ -32,6 +32,7 @@ services:
       - ./projects:/home/coder/projects
       - ./share:/home/coder/.local/share
       - ./opencode/config:/home/coder/.config/opencode
+      - ./opencode-serve.jsonc:/home/coder/.config/opencode/opencode.jsonc
       - ./opencode/skills:/home/coder/.config/opencode/skills
       - ./ssh:/home/coder/.ssh
       - ../mikoshi/data/workspaces:/home/coder/workspaces
