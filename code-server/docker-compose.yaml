@@ -39,7 +39,7 @@ services:
     environment:
       - HOME=/home/coder
       - DOCKER_USER=${USER}
-      - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD:?set OPENCODE_SERVER_PASSWORD in code-server/.env}
+      - OPENCODE_PASSWORD=${OPENCODE_PASSWORD:?set OPENCODE_PASSWORD in code-server/.env}
       - SPEC_VAULT_REMOTE=${SPEC_VAULT_REMOTE:?set SPEC_VAULT_REMOTE in code-server/.env}
       - SPEC_VAULT_BRANCH=${SPEC_VAULT_BRANCH:-main}
     user: "${UID}:${GID}"

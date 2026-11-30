@@ -7,7 +7,7 @@ URL=http://127.0.0.1:4096
 eval "$(fixuid -q)"
 
 idle() {
-  body=$(curl -fsS -u "opencode:$OPENCODE_SERVER_PASSWORD" "$URL/api/session/active" 2>/dev/null) || return 1
+  body=$(curl -fsS -u "opencode:$OPENCODE_PASSWORD" "$URL/api/session/active" 2>/dev/null) || return 1
   printf '%s' "$body" | jq -e '.data == {}' >/dev/null 2>&1
 }
 
