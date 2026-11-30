@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
     entrypoint: ["/usr/bin/dumb-init", "--", "/usr/local/bin/opencode-serve"]
     ports:
-      - "4096:4096"
+      - "9006:4096"
     volumes:
       - ./projects:/home/coder/projects
       - ./share:/home/coder/.local/share

@@ -18,6 +18,9 @@ server {
         
         ## Forward cookies
         proxy_set_header Cookie $http_cookie;
+
+        ## Don't let Authelia treat the app's Basic auth credentials as an Authelia login attempt
+	proxy_set_header Authorization "";
         
         ## Basic Proxy Configuration
         proxy_set_header X-Original-Method $request_method;
