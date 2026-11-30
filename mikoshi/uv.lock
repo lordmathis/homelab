@@ -9,7 +9,7 @@ resolution-markers = [
 [[package]]
 name = "agents"
 version = "0.1.0"
-source = { git = "https://github.com/lordmathis/mikoshi.git?branch=main#5b128f80565fed4e12cd17c8c7648f3261ca7e5b" }
+source = { git = "https://github.com/lordmathis/mikoshi.git?branch=main#db1cad7103d66c9c12dba3c2f7107c33d31721a7" }
 dependencies = [
     { name = "anthropic" },
     { name = "beautifulsoup4" },
