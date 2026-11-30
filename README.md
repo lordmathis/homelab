@@ -68,8 +68,8 @@ GitOps daemon that polls git and restarts services whose files changed, with a h
 
 ### Playground
 
-Smaller projects and experiments.
+Smaller projects and experiments in `playground/`:
 
-### Reachy
-
-Voice-driven agent for the Reachy Mini robot. A standalone Python process (`reachy/voice_assistant/`) listens for a wake word, transcribes speech via the audio service, sends it to mikoshi for processing, and speaks the response back. A mikoshi plugin (`reachy`) and tool server expose robot control to the agent.
+- `spotify/` — indexes the Spotify library into Qdrant
+- `dmarc/` — polls a mailbox for DMARC reports and posts unusual ones to mikoshi
+- `reachy_voice_assistant/` — voice-driven agent for the Reachy Mini robot. A standalone Python process listens for a wake word, transcribes speech via the audio service, sends it to mikoshi for processing, and speaks the response back. A mikoshi plugin (`reachy`) and tool server expose robot control to the agent.
