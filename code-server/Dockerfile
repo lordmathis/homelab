@@ -9,7 +9,8 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
 
 # Go
-RUN curl -LsSf https://go.dev/dl/go1.26.2.linux-amd64.tar.gz | sudo tar -C /usr/local -xzf - 
+RUN GOARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') && \
+    curl -LsSf https://go.dev/dl/go1.26.2.linux-${GOARCH}.tar.gz | sudo tar -C /usr/local -xzf -
 
 # opencode
 RUN curl -fsSL https://opencode.ai/v2/install | bash
